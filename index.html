@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VivahaBudget — Wedding Event & Vendor Management Dashboard</title>
+    <link href="https://jsdelivr.net" rel="stylesheet">
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        :root {
+            --navy-top: #1e293b;
+            --purple: #6b21a8;
+            --blue: #2563eb;
+            --pink: #db2777;
+            --yellow: #eab308;
+            --teal: #10b981;
+            --bg-light: #f8fafc;
+        }
+        body { background-color: var(--bg-light); font-family: 'Segoe UI', system-ui, sans-serif; color: #1e293b; margin: 0; }
+        
+        /* Top Dark Bar */
+        .top-navbar {
+            background: linear-gradient(90deg, #1e1b4b, #312e81);
+            color: #ffffff;
+            height: 56px;
+            padding: 0 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid var(--yellow);
+        }
+        .couple-pill {
+            background-color: rgba(255, 255, 255, 0.14);
+            padding: 5px 14px;
+            border-radius: 6px;
+            font-size: 0.88rem;
+            color: #f8fafc;
+        }
+
+        /* Layout: Left Sidebar + Main Content */
+        .app-wrapper { display: flex; min-height: calc(100vh - 56px); }
+        .sidebar {
+            width: 225px;
+            background-color: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            padding: 18px 10px;
+            flex-shrink: 0;
+        }
+        .nav-side-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: #475569;
+            font-weight: 600;
+            font-size: 0.92rem;
+            text-align: left;
+            margin-bottom: 5px;
+            transition: 0.15s;
+        }
+        .nav-side-btn:hover { background-color: #f3e8ff; color: var(--purple); }
+        .nav-side-btn.active { background-color: #eff6ff; color: var(--blue); border-left: 4px solid var(--blue); }
+
+        .main-content { flex: 1; padding: 24px 28px; overflow-x: hidden; }
+
+        /* Top 4 Quick Shortcut Cards */
+        .shortcut-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.18s, box-shadow 0.18s;
+        }
+        .shortcut-card:hover { transform: translateY(-3px); box-shadow: 0 8px 18px rgba(107, 33, 168, 0.1); }
+        .icon-circle {
+            width: 48px; height: 48px; border-radius: 50%;
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 1.3rem; margin-bottom: 10px;
+        }
+
+        /* Ring Chart Cards */
+        .panel-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.03);
+        }
+        .ring-box { position: relative; width: 150px; height: 150px; margin: 0 auto; }
+        .ring-center-text {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        /* Vendor Grid + Right Detail Drawer */
+        .vendor-tile {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .vendor-tile:hover, .vendor-tile.selected { border-color: var(--blue); background-color: #f8faff; box-shadow: 0 4px 12px rgba(37,99,235,0.08); }
+        .vendor-icon-sq {
+            width: 42px; height: 42px; border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem; flex-shrink: 0;
+        }
+
+        /* Guests Table */
+        .filter-pill {
+            border: none; background: transparent; font-weight: 600; color: #64748b;
+            padding: 6px 12px; border-bottom: 2px solid transparent;
+        }
+        .filter-pill.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 64px; padding: 12px 6px; }
+            .nav-side-btn span.label-text { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Top Dark Navigation Bar -->
+<div class="top-navbar">
+    <div class="d-flex align-items-center gap-3">
+        <span class="fw-bold fs-5">💍 VIVAHA<span style="color:#facc15;">BUDGET</span></span> 
+    <span class="couple-pill d-none d-md-inline">Smart Wedding Event &amp; Budget Planner • Dec 25, 2026</span>
+   </div>
+    <div class="d-flex align-items-center gap-3">
+        <span class="badge bg-warning text-dark fw-bold" id="topBudgetBadge">Budget: ₹5,00,000</span>
+        <span class="small text-light">Kurnool, AP</span>
+    </div>
+</div>
+
+<div class="app-wrapper">
+    <!-- Left Sidebar -->
+    <div class="sidebar">
+        <button class="nav-side-btn active" onclick="showSection('home', this)">🏠 <span class="label-text">Home</span></button>
+        <button class="nav-side-btn" onclick="showSection('budget', this)">💰 <span class="label-text">Budget &amp; Auto-Combo</span></button>
+        <button class="nav-side-btn" onclick="showSection('vendors', this)">🏢 <span class="label-text">Vendors</span></button>
+        <button class="nav-side-btn" onclick="showSection('guests', this)">👥 <span class="label-text">Guests &amp; RSVP</span></button>
+        <button class="nav-side-btn" onclick="showSection('checklist', this)">✅ <span class="label-text">Checklist</span></button>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="main-content">
+
+        <!-- ==================== 1. HOME OVERVIEW ==================== -->
+        <div id="sec-home">
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-md-3">
+                    <div class="shortcut-card" onclick="showSection('checklist', document.querySelectorAll('.nav-side-btn')[4])">
+                        <div class="icon-circle" style="background:#d1fae5; color:#059669;">✓</div>
+                        <h6 class="fw-bold mb-1">Checklist</h6>
+                        <small class="text-muted" id="homeTaskCount">4 of 6 tasks done</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="shortcut-card" onclick="showSection('budget', document.querySelectorAll('.nav-side-btn')[1])">
+                        <div class="icon-circle" style="background:#fef3c7; color:#d97706;">🧮</div>
+                        <h6 class="fw-bold mb-1">Budget</h6>
+                        <small class="text-muted">Auto-package calculator</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="shortcut-card" onclick="showSection('vendors', document.querySelectorAll('.nav-side-btn')[2])">
+                        <div class="icon-circle" style="background:#dbeafe; color:#2563eb;">🏛️</div>
+                        <h6 class="fw-bold mb-1">Vendors</h6>
+                        <small class="text-muted" id="homeVendorCount">4 booked packages</small>
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="shortcut-card" onclick="showSection('guests', document.querySelectorAll('.nav-side-btn')[3])">
+                        <div class="icon-circle" style="background:#fce7f3; color:#db2777;">💌</div>
+                        <h6 class="fw-bold mb-1">Guests &amp; RSVP</h6>
+                        <small class="text-muted">Manage guest list</small>
+                    </div>
+                </div>
+            </div>
+
+            <p class="text-center text-muted small fw-bold text-uppercase mb-3" style="letter-spacing:1px;">Wedding Budget &amp; Guest Analytics</p>
+
+            <!-- 3 Donut Ring Charts -->
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <div class="panel-card text-center">
+                        <div class="ring-box">
+                            <canvas id="budgetRingChart"></canvas>
+                            <div class="ring-center-text">
+                                <small class="text-muted d-block">Allocated</small>
+                                <strong class="fs-6" id="ringBudgetVal">₹4.65L</strong>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-around mt-3 pt-2 border-top small">
+                            <div><strong style="color:#6b21a8;">₹5.0L</strong><br><span class="text-muted">Total</span></div>
+                            <div><strong style="color:#db2777;" id="ringSpent">₹4.65L</strong><br><span class="text-muted">Combo</span></div>
+                            <div><strong style="color:#10b981;" id="ringSaved">₹35K</strong><br><span class="text-muted">Saved</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="panel-card text-center">
+                        <div class="ring-box">
+                            <canvas id="guestRingChart"></canvas>
+                            <div class="ring-center-text">
+                                <small class="text-muted d-block">Guests</small>
+                                <strong class="fs-5" id="ringTotalGuests">6</strong>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-around mt-3 pt-2 border-top small">
+                            <div><strong style="color:#2563eb;">4</strong><br><span class="text-muted">Bride Side</span></div>
+                            <div><strong style="color:#8b5cf6;">2</strong><br><span class="text-muted">Groom Side</span></div>
+                            <div><strong style="color:#eab308;">3</strong><br><span class="text-muted">VIP</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="panel-card text-center">
+                        <div class="ring-box">
+                            <canvas id="rsvpRingChart"></canvas>
+                            <div class="ring-center-text">
+                                <small class="text-muted d-block">RSVP's</small>
+                                <strong class="fs-5" id="ringRsvpTotal">6</strong>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-around mt-3 pt-2 border-top small">
+                            <div><strong style="color:#10b981;" id="rsvpConfCount">4</strong><br><span class="text-muted">Confirmed</span></div>
+                            <div><strong style="color:#f59e0b;" id="rsvpWaitCount">1</strong><br><span class="text-muted">Waiting</span></div>
+                            <div><strong style="color:#ef4444;" id="rsvpDecCount">1</strong><br><span class="text-muted">Declined</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 2. BUDGET & AUTO-COMBO PLANNER ==================== -->
+        <div id="sec-budget" style="display:none;">
+            <div class="panel-card mb-4">
+                <h5 class="fw-bold mb-3" style="color:var(--purple);">✨ Smart Auto-Package Budget Allocator</h5>
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">Total Wedding Budget (₹)</label>
+                        <input type="number" id="totalBudget" class="form-control" value="500000">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">City</label>
+                        <select id="citySelect" class="form-select">
+                            <option value="All">All Cities</option>
+                            <option value="Kurnool" selected>Kurnool</option>
+                            <option value="Hyderabad">Hyderabad</option>
+                            <option value="Vijayawada">Vijayawada</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">Wedding Date</label>
+                        <input type="date" id="eventDate" class="form-control" value="2026-12-25">
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-primary w-100 fw-bold" onclick="generateSmartPlan()">Generate</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                <h6 class="fw-bold mb-0">Recommended 4-Vendor Combo (40% Catering • 30% Hall • 15% Decor • 15% Photo)</h6>
+                <span class="badge bg-warning text-dark fs-6" id="savingsBadge">Saved ₹35,000!</span>
+            </div>
+
+            <div class="row g-3 mb-3" id="comboCardsContainer"></div>
+
+            <div class="text-end">
+                <button class="btn btn-success fw-bold px-4" onclick="bookAllVendors()">✅ Book Complete Combo Package</button>
+            </div>
+        </div>
+
+        <!-- ==================== 3. VENDORS GRID + RIGHT EDIT PANEL ==================== -->
+        <div id="sec-vendors" style="display:none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">Vendors</h4>
+                <button class="btn btn-primary btn-sm fw-bold px-3" onclick="openNewVendorForm()">+ Add vendor</button>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <div class="row g-2" id="vendorsGridContainer"></div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="panel-card" id="vendorDetailPanel">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="fw-bold mb-0" id="panelTitle">Vendor Details</h6>
+                            <span class="badge bg-success" id="panelStatusBadge">Booked ✓</span>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small text-muted mb-1">Business Name</label>
+                            <input type="text" id="editVName" class="form-control form-control-sm">
+                        </div>
+                        <div class="row g-2 mb-2">
+                            <div class="col-6">
+                                <label class="form-label small text-muted mb-1">Category</label>
+                                <select id="editVCat" class="form-select form-select-sm">
+                                    <option value="Hall">Hall</option>
+                                    <option value="Catering">Catering</option>
+                                    <option value="Decoration">Decoration</option>
+                                    <option value="Photography">Photography</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label small text-muted mb-1">City</label>
+                                <input type="text" id="editVCity" class="form-control form-control-sm" value="Kurnool">
+                            </div>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label small text-muted mb-1">Package Amount (₹)</label>
+                            <input type="number" id="editVPrice" class="form-control form-control-sm">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small text-muted mb-1">Package Notes</label>
+                            <input type="text" id="editVDesc" class="form-control form-control-sm">
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-primary btn-sm flex-fill fw-bold" onclick="saveVendorChanges()">Save / Add Vendor</button>
+                            <button class="btn btn-outline-success btn-sm fw-bold" onclick="toggleVendorBooking()">Toggle Booked</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 4. GUESTS & RSVP TABLE ==================== -->
+        <div id="sec-guests" style="display:none;">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">Guests</h4>
+                <button class="btn btn-primary btn-sm fw-bold px-3" onclick="addSampleGuest()">+ Add guest</button>
+            </div>
+
+            <div class="panel-card">
+                <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3 gap-2">
+                    <div>
+                        <button class="filter-pill active" onclick="filterGuests('All', this)">All (<span id="gAllCnt">0</span>)</button>
+                        <button class="filter-pill" onclick="filterGuests('Confirmed', this)">Confirmed (<span id="gConfCnt">0</span>)</button>
+                        <button class="filter-pill" onclick="filterGuests('Waiting', this)">Unconfirmed (<span id="gWaitCnt">0</span>)</button>
+                        <button class="filter-pill" onclick="filterGuests('Declined', this)">Declined (<span id="gDecCnt">0</span>)</button>
+                    </div>
+                    <input type="text" id="guestSearch" class="form-control form-control-sm w-auto" placeholder="Search guest..." onkeyup="renderGuests()">
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle small">
+                        <thead class="table-light">
+                            <tr>
+                                <th>First name</th>
+                                <th>Last name</th>
+                                <th>RSVP</th>
+                                <th>Side</th>
+                                <th>Group</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="guestsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 5. WEDDING CHECKLIST ==================== -->
+        <div id="sec-checklist" style="display:none;">
+            <div class="panel-card">
+                <h5 class="fw-bold mb-3" style="color:var(--purple);">✅ Multi-Ritual Wedding Checklist</h5>
+                <div id="checklistItems"></div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let vendors = [
+        { id: 1, name: "Royal Convention Center", category: "Hall", city: "Kurnool", price: 140000, desc: "AC Hall for 600 guests", booked: true },
+        { id: 2, name: "Sri Lakshmi Function Hall", category: "Hall", city: "Kurnool", price: 60000, desc: "Non-AC Hall for 300 guests", booked: false },
+        { id: 3, name: "Srinivasa Royal Caterers", category: "Catering", city: "Kurnool", price: 190000, desc: "Grand Veg & Non-Veg Buffet", booked: true },
+        { id: 4, name: "Annapurna Tiffins & Meals", category: "Catering", city: "Kurnool", price: 80000, desc: "Traditional Veg Meals", booked: false },
+        { id: 5, name: "Rose & Orchids Events", category: "Decoration", city: "Kurnool", price: 70000, desc: "Fresh Flowers Stage + LED", booked: true },
+        { id: 6, name: "Simple Marigold Decor", category: "Decoration", city: "Kurnool", price: 30000, desc: "Basic Mandap Decor", booked: false },
+        { id: 7, name: "Click Moments Studio", category: "Photography", city: "Kurnool", price: 65000, desc: "Candid + Cinematic Teaser", booked: true },
+        { id: 8, name: "Star Digital Studio", category: "Photography", city: "Kurnool", price: 30000, desc: "Traditional Photo & Video", booked: false }
+    ];
+
+    let guests = [
+        { first: "Ramesh", last: "Sharma", rsvp: "Confirmed", side: "Bride", group: "Family" },
+        { first: "Priya", last: "Reddy", rsvp: "Confirmed", side: "Bride", group: "College Friends" },
+        { first: "Suresh", last: "Naidu", rsvp: "Waiting", side: "Groom", group: "Work Mates" },
+        { first: "Kavitha", last: "Rao", rsvp: "Confirmed", side: "Bride", group: "Relatives" },
+        { first: "Vikram", last: "Kumar", rsvp: "Declined", side: "Groom", group: "Work Mates" },
+        { first: "Sneha", last: "Varma", rsvp: "Confirmed", side: "Bride", group: "College Friends" }
+    ];
+
+    let tasks = [
+        { text: "Finalize Muhurtham Date & Book Function Hall", done: true },
+        { text: "Confirm Catering Menu & Plate Count", done: true },
+        { text: "Select Mandap & Haldi Flower Decoration Theme", done: true },
+        { text: "Book Candid Photography & Pre-Wedding Shoot", done: true },
+        { text: "Send Digital Wedding Invitations to Guests", done: false },
+        { text: "Arrange Return Gifts & Priest Samagri", done: false }
+    ];
+
+    let selectedVendorId = 1;
+    let currentGuestFilter = "All";
+    let selectedCombo = [];
+
+    const catColors = {
+        Hall: { bg: "#f3e8ff", color: "#6b21a8", icon: "🏛️" },
+        Catering: { bg: "#dbeafe", color: "#2563eb", icon: "🍽️" },
+        Decoration: { bg: "#fce7f3", color: "#db2777", icon: "🌸" },
+        Photography: { bg: "#fef9c3", color: "#ca8a04", icon: "📸" }
+    };
+
+    function showSection(secId, btn) {
+        ['home', 'budget', 'vendors', 'guests', 'checklist'].forEach(id => {
+            document.getElementById('sec-' + id).style.display = (id === secId) ? 'block' : 'none';
+        });
+        document.querySelectorAll('.nav-side-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+    }
+
+    function initCharts() {
+        if (typeof Chart === 'undefined') return;
+        new Chart(document.getElementById('budgetRingChart'), {
+            type: 'doughnut',
+            data: { datasets: [{ data: [465000, 35000], backgroundColor: ['#6b21a8', '#e2e8f0'], borderWidth: 0 }] },
+            options: { cutout: '78%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+        });
+        new Chart(document.getElementById('guestRingChart'), {
+            type: 'doughnut',
+            data: { datasets: [{ data: [4, 2], backgroundColor: ['#2563eb', '#a855f7'], borderWidth: 0 }] },
+            options: { cutout: '78%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+        });
+        new Chart(document.getElementById('rsvpRingChart'), {
+            type: 'doughnut',
+            data: { datasets: [{ data: [4, 1, 1], backgroundColor: ['#10b981', '#f59e0b', '#ef4444'], borderWidth: 0 }] },
+            options: { cutout: '78%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+        });
+    }
+
+    function generateSmartPlan() {
+        const budget = parseInt(document.getElementById('totalBudget').value) || 500000;
+        const city = document.getElementById('citySelect').value;
+        document.getElementById('topBudgetBadge').innerText = "Budget: ₹" + budget.toLocaleString('en-IN');
+
+        const splits = { Hall: 0.30, Catering: 0.40, Decoration: 0.15, Photography: 0.15 };
+        selectedCombo = [];
+
+        ["Hall", "Catering", "Decoration", "Photography"].forEach(cat => {
+            const limit = budget * splits[cat];
+            let matches = vendors.filter(v => v.category === cat && (city === "All" || v.city === city) && v.price <= limit);
+            if (matches.length === 0) matches = vendors.filter(v => v.category === cat);
+            matches.sort((a, b) => b.price - a.price);
+            selectedCombo.push(matches[0]);
+        });
+
+        const container = document.getElementById('comboCardsContainer');
+        container.innerHTML = "";
+        let total = 0;
+        selectedCombo.forEach(v => {
+            total += v.price;
+            const st = catColors[v.category];
+            container.innerHTML += `
+                <div class="col-md-6">
+                    <div class="panel-card d-flex justify-content-between align-items-center" style="border-left: 5px solid ${st.color};">
+                        <div>
+                            <span class="badge mb-1" style="background:${st.bg}; color:${st.color};">${v.category}</span>
+                            <h6 class="fw-bold mb-0">${v.name}</h6>
+                            <small class="text-muted">${v.desc}</small>
+                        </div>
+                        <div class="text-end">
+                            <strong style="color:${st.color};">₹${v.price.toLocaleString('en-IN')}</strong>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        const saved = budget - total;
+        document.getElementById('savingsBadge').innerText = saved >= 0 ? `Total: ₹${total.toLocaleString('en-IN')} (Saved ₹${saved.toLocaleString('en-IN')})` : `Total: ₹${total.toLocaleString('en-IN')}`;
+    }
+
+    function bookAllVendors() {
+        selectedCombo.forEach(sc => {
+            const v = vendors.find(item => item.id === sc.id);
+            if (v) v.booked = true;
+        });
+        renderVendorsGrid();
+        alert("✅ All 4 Combo Vendors marked as Booked!");
+    }
+
+    function renderVendorsGrid() {
+        const grid = document.getElementById('vendorsGridContainer');
+        grid.innerHTML = "";
+        let bookedCount = 0;
+
+        vendors.forEach(v => {
+            if (v.booked) bookedCount++;
+            const st = catColors[v.category] || catColors.Hall;
+            grid.innerHTML += `
+                <div class="col-sm-6">
+                    <div class="vendor-tile ${v.id === selectedVendorId ? 'selected' : ''}" onclick="selectVendor(${v.id})">
+                        <div class="vendor-icon-sq" style="background:${st.bg}; color:${st.color};">${st.icon}</div>
+                        <div class="overflow-hidden">
+                            <div class="fw-bold text-truncate small">${v.name}</div>
+                            <div class="small ${v.booked ? 'text-success fw-semibold' : 'text-muted'}">
+                                ${v.booked ? 'Booked vendor' : 'Not booked'} • ₹${(v.price/1000)}K
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        document.getElementById('homeVendorCount').innerText = `${bookedCount} booked packages`;
+    }
+
+    function selectVendor(id) {
+        selectedVendorId = id;
+        const v = vendors.find(item => item.id === id);
+        if (!v) return;
+        document.getElementById('panelTitle').innerText = "Edit Vendor";
+        document.getElementById('editVName').value = v.name;
+        document.getElementById('editVCat').value = v.category;
+        document.getElementById('editVCity').value = v.city;
+        document.getElementById('editVPrice').value = v.price;
+        document.getElementById('editVDesc').value = v.desc;
+        document.getElementById('panelStatusBadge').innerText = v.booked ? "Booked ✓" : "Not Booked";
+        document.getElementById('panelStatusBadge').className = v.booked ? "badge bg-success" : "badge bg-secondary";
+        renderVendorsGrid();
+    }
+
+    function openNewVendorForm() {
+        selectedVendorId = null;
+        document.getElementById('panelTitle').innerText = "Add New Vendor";
+        document.getElementById('editVName').value = "";
+        document.getElementById('editVPrice').value = "";
+        document.getElementById('editVDesc').value = "";
+    }
+
+    function saveVendorChanges() {
+        const name = document.getElementById('editVName').value;
+        const category = document.getElementById('editVCat').value;
+        const city = document.getElementById('editVCity').value;
+        const price = parseInt(document.getElementById('editVPrice').value) || 50000;
+        const desc = document.getElementById('editVDesc').value || "Wedding Package";
+        if (!name) return alert("Enter vendor name");
+
+        if (selectedVendorId) {
+            const v = vendors.find(item => item.id === selectedVendorId);
+            Object.assign(v, { name, category, city, price, desc });
+        } else {
+            const newId = Date.now();
+            vendors.push({ id: newId, name, category, city, price, desc, booked: false });
+            selectedVendorId = newId;
+        }
+        renderVendorsGrid();
+        generateSmartPlan();
+    }
+
+    function toggleVendorBooking() {
+        const v = vendors.find(item => item.id === selectedVendorId);
+        if (v) { v.booked = !v.booked; selectVendor(v.id); }
+    }
+
+    function filterGuests(status, btn) {
+        currentGuestFilter = status;
+        document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+        btn.classList.add('active');
+        renderGuests();
+    }
+
+    function renderGuests() {
+        const search = document.getElementById('guestSearch').value.toLowerCase();
+        const tbody = document.getElementById('guestsTableBody');
+        tbody.innerHTML = "";
+
+        let conf = 0, wait = 0, dec = 0;
+        guests.forEach(g => {
+            if (g.rsvp === "Confirmed") conf++;
+            else if (g.rsvp === "Waiting") wait++;
+            else dec++;
+        });
+
+        document.getElementById('gAllCnt').innerText = guests.length;
+        document.getElementById('gConfCnt').innerText = conf;
+        document.getElementById('gWaitCnt').innerText = wait;
+        document.getElementById('gDecCnt').innerText = dec;
+
+        guests.forEach((g, idx) => {
+            if (currentGuestFilter !== "All" && g.rsvp !== currentGuestFilter) return;
+            if (search && !(g.first + " " + g.last).toLowerCase().includes(search)) return;
+
+            const dotColor = g.rsvp === "Confirmed" ? "#10b981" : (g.rsvp === "Waiting" ? "#f59e0b" : "#ef4444");
+            tbody.innerHTML += `
+                <tr>
+                    <td class="fw-semibold">${g.first}</td>
+                    <td>${g.last}</td>
+                    <td><span style="color:${dotColor}; font-weight:700;">● ${g.rsvp}</span></td>
+                    <td><span class="badge bg-light text-dark border">${g.side}</span></td>
+                    <td>${g.group}</td>
+                    <td><button class="btn btn-sm btn-outline-primary py-0" onclick="cycleRsvp(${idx})">Change RSVP</button></td>
+                </tr>
+            `;
+        });
+    }
+
+    function cycleRsvp(idx) {
+        const order = ["Confirmed", "Waiting", "Declined"];
+        guests[idx].rsvp = order[(order.indexOf(guests[idx].rsvp) + 1) % 3];
+        renderGuests();
+    }
+
+    function addSampleGuest() {
+        const first = prompt("Guest First Name:", "Ananya");
+        if (!first) return;
+        const last = prompt("Guest Last Name:", "Rao") || "";
+        guests.push({ first, last, rsvp: "Confirmed", side: "Bride", group: "Family" });
+        renderGuests();
+    }
+
+    function renderChecklist() {
+        const box = document.getElementById('checklistItems');
+        box.innerHTML = "";
+        tasks.forEach((t, i) => {
+            box.innerHTML += `
+                <div class="form-check py-2 border-bottom">
+                    <input class="form-check-input" type="checkbox" ${t.done ? 'checked' : ''} onchange="tasks[${i}].done=!tasks[${i}].done; renderChecklist();">
+                    <label class="form-check-label ${t.done ? 'text-decoration-line-through text-muted' : 'fw-semibold'}">${t.text}</label>
+                </div>
+            `;
+        });
+        const doneCnt = tasks.filter(t => t.done).length;
+        document.getElementById('homeTaskCount').innerText = `${doneCnt} of ${tasks.length} tasks done`;
+    }
+
+    initCharts();
+    generateSmartPlan();
+    renderVendorsGrid();
+    selectVendor(1);
+    renderGuests();
+    renderChecklist();
+</script>
+</body>
+</html>
