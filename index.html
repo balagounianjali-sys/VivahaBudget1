@@ -661,5 +661,102 @@
     renderGuests();
     renderChecklist();
 </script>
+    <!-- AI Auto-Presenter Widget -->
+<script>
+(function() {
+  const btn = document.createElement('button');
+  btn.innerHTML = '🤖 AI Explain';
+  Object.assign(btn.style, {
+    position: 'fixed', bottom: '20px', right: '20px', zIndex: '99999',
+    padding: '12px 22px', background: 'linear-gradient(135deg, #6d28d9, #db2777)',
+    color: '#fff', border: 'none', borderRadius: '30px', fontSize: '16px',
+    fontWeight: 'bold', cursor: 'pointer', boxShadow: '0 6px 20px rgba(0,0,0,0.3)'
+  });
+  document.body.appendChild(btn);
+
+  const captionBox = document.createElement('div');
+  Object.assign(captionBox.style, {
+    position: 'fixed', bottom: '75px', left: '50%', transform: 'translateX(-50%)',
+    zIndex: '99999', background: 'rgba(15, 23, 42, 0.92)', color: '#f8fafc',
+    padding: '14px 24px', borderRadius: '12px', maxWidth: '85%', width: '650px',
+    fontSize: '15px', lineHeight: '1.5', textAlign: 'center', display: 'none',
+    border: '1px solid #a855f7', boxShadow: '0 8px 25px rgba(0,0,0,0.4)'
+  });
+  document.body.appendChild(captionBox);
+
+  const steps = [
+    {
+      tab: 'home',
+      text: 'Hello friends! Welcome to VivahaBudget, our Smart Wedding Event and Budget Management SaaS Dashboard. Here on the Home screen, you can monitor total budget savings, guest counts, and live RSVP status through interactive ring charts.'
+    },
+    {
+      tab: 'budget',
+      text: 'Next is our core Budget and Auto-Combo Engine. When a family enters a 5 lakh rupee budget for Kurnool, our algorithm automatically allocates 40 percent for Catering, 30 percent for Function Hall, 15 percent for Decoration, and 15 percent for Photography, selecting the best 4 vendors and saving 35 thousand rupees.'
+    },
+    {
+      tab: 'vendor',
+      text: 'Now look at the Vendors module. Here users can browse verified wedding vendors, click any card to edit negotiated prices in real time, or add new custom vendors instantly.'
+    },
+    {
+      tab: 'guest',
+      text: 'In the Guests and RSVP Tracker, families can track Bride and Groom side guests and update their status as Confirmed, Waiting, or Declined, preventing catering food waste.'
+    },
+    {
+      tab: 'checklist',
+      text: 'Finally, the Wedding Checklist helps track every ritual and task step by step. Built using HTML5, CSS3, Bootstrap, JavaScript, and Chart.js, VivahaBudget makes wedding planning stress-free. Thank you!'
+    }
+  ];
+
+  function clickTab(keyword) {
+    const elements = document.querySelectorAll('a, button, [role="tab"], .nav-link, li');
+    for (let el of elements) {
+      if (el.innerText && el.innerText.toLowerCase().includes(keyword)) {
+        el.click();
+        break;
+      }
+    }
+  }
+
+  let isPlaying = false;
+  btn.onclick = () => {
+    if (isPlaying) {
+      window.speechSynthesis.cancel();
+      isPlaying = false;
+      btn.innerHTML = '🤖 AI Explain';
+      captionBox.style.display = 'none';
+      return;
+    }
+
+    isPlaying = true;
+    btn.innerHTML = '⏹ Stop AI';
+    captionBox.style.display = 'block';
+    let index = 0;
+
+    function speakNext() {
+      if (!isPlaying || index >= steps.length) {
+        isPlaying = false;
+        btn.innerHTML = '🤖 AI Explain';
+        captionBox.style.display = 'none';
+        return;
+      }
+
+      const step = steps[index];
+      clickTab(step.tab);
+      captionBox.innerHTML = '<strong>🤖 AI Presenter:</strong> ' + step.text;
+
+      const utterance = new SpeechSynthesisUtterance(step.text);
+      utterance.lang = 'en-IN';
+      utterance.rate = 0.95;
+      utterance.onend = () => {
+        index++;
+        setTimeout(speakNext, 700);
+      };
+      window.speechSynthesis.speak(utterance);
+    }
+
+    speakNext();
+  };
+})();
+</script>
 </body>
 </html>
