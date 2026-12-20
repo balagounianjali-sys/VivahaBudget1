@@ -662,10 +662,11 @@
     renderChecklist();
 </script>
     <!-- AI Auto-Presenter Widget -->
+<!-- Female AI Auto-Presenter Widget -->
 <script>
 (function() {
   const btn = document.createElement('button');
-  btn.innerHTML = '🤖 AI Explain';
+  btn.innerHTML = '👩‍💼 AI Explain';
   Object.assign(btn.style, {
     position: 'fixed', bottom: '20px', right: '20px', zIndex: '99999',
     padding: '12px 22px', background: 'linear-gradient(135deg, #6d28d9, #db2777)',
@@ -707,6 +708,16 @@
     }
   ];
 
+  function getFemaleVoice() {
+    const voices = window.speechSynthesis.getVoices();
+    return voices.find(v => /neerja|heera|zira|samantha|veena|female|woman|google uk english female|google हिन्दी/i.test(v.name))
+        || voices.find(v => v.lang.includes('en-IN'))
+        || voices.find(v => v.lang.includes('en'))
+        || voices[0];
+  }
+
+  window.speechSynthesis.onvoiceschanged = getFemaleVoice;
+
   function clickTab(keyword) {
     const elements = document.querySelectorAll('a, button, [role="tab"], .nav-link, li');
     for (let el of elements) {
@@ -722,7 +733,7 @@
     if (isPlaying) {
       window.speechSynthesis.cancel();
       isPlaying = false;
-      btn.innerHTML = '🤖 AI Explain';
+      btn.innerHTML = '👩‍💼 AI Explain';
       captionBox.style.display = 'none';
       return;
     }
@@ -735,17 +746,19 @@
     function speakNext() {
       if (!isPlaying || index >= steps.length) {
         isPlaying = false;
-        btn.innerHTML = '🤖 AI Explain';
+        btn.innerHTML = '👩‍💼 AI Explain';
         captionBox.style.display = 'none';
         return;
       }
 
       const step = steps[index];
       clickTab(step.tab);
-      captionBox.innerHTML = '<strong>🤖 AI Presenter:</strong> ' + step.text;
+      captionBox.innerHTML = '<strong>👩‍💼 AI Presenter:</strong> ' + step.text;
 
       const utterance = new SpeechSynthesisUtterance(step.text);
-      utterance.lang = 'en-IN';
+      const selectedVoice = getFemaleVoice();
+      if (selectedVoice) utterance.voice = selectedVoice;
+      utterance.pitch = 1.15;
       utterance.rate = 0.95;
       utterance.onend = () => {
         index++;
